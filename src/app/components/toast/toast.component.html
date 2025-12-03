@@ -1,0 +1,11 @@
+<div class="toast-container">
+  <div *ngFor="let notif of notificaciones" class="toast toast-{{ notif.tipo }}">
+    <div class="toast-content">
+      <span class="toast-icon">{{ getIcono(notif.tipo) }}</span>
+      <span class="toast-mensaje">{{ notif.mensaje }}</span>
+      <button class="toast-close" (click)="cerrar(notif.id)" aria-label="Cerrar notificación">
+        ×
+      </button>
+    </div>
+  </div>
+</div>

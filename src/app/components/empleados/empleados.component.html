@@ -1,0 +1,265 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Gestión de Empleados</h1>
+    <button
+      (click)="formularioVisible ? cerrarFormulario() : abrirFormularioNuevo()"
+      [disabled]="cargando"
+      class="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white px-4 py-2 rounded transition"
+      type="button"
+    >
+      {{ formularioVisible ? 'Cerrar' : 'Nuevo Empleado' }}
+    </button>
+  </div>
+
+  <div class="bg-white p-4 rounded-lg shadow-md mb-6 border-l-4 border-blue-500">
+    <div class="flex items-end gap-3">
+      <div class="flex-1">
+        <label for="buscar-id-input" class="block text-sm font-medium text-gray-700 mb-1"
+          >Buscar por ID</label
+        >
+        <input
+          id="buscar-id-input"
+          type="number"
+          [(ngModel)]="filtroBusquedaId"
+          (keyup.enter)="buscarPorId()"
+          placeholder="Ingresa el ID del empleado"
+          class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      <button
+        type="button"
+        (click)="buscarPorId()"
+        [disabled]="cargando"
+        class="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white px-4 py-2 rounded transition"
+      >
+        Buscar
+      </button>
+      <button
+        type="button"
+        (click)="limpiarFiltro()"
+        [disabled]="cargando"
+        class="bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 text-white px-4 py-2 rounded transition"
+      >
+        Mostrar Todos
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="formularioVisible"
+    class="bg-white p-6 rounded-lg shadow-md mb-6 border-l-4 border-green-500"
+  >
+    <h2 class="text-xl font-semibold mb-4">
+      {{ editandoId ? 'Editar Empleado' : 'Crear Nuevo Empleado' }}
+    </h2>
+
+    <div *ngIf="editandoId" class="mb-3 p-2">
+      <label for="empleado-id-readonly" class="block text-sm font-medium mb-1">ID</label>
+      <input
+        id="empleado-id-readonly"
+        type="text"
+        [value]="editandoId"
+        readonly
+        class="w-full px-3 py-2 border rounded bg-gray-100"
+      />
+    </div>
+
+    <form [formGroup]="formulario" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label for="empleado-nombre-input" class="block text-sm font-medium text-gray-700 mb-1"
+          >Nombre *</label
+        >
+        <input
+          id="empleado-nombre-input"
+          type="text"
+          formControlName="nombre"
+          placeholder="ej: Juan"
+          class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('nombre')?.hasError('required') && formulario.get('nombre')?.touched
+          "
+        >
+          Nombre requerido
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('nombre')?.hasError('minlength') && formulario.get('nombre')?.touched
+          "
+        >
+          Mínimo 2 caracteres
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('nombre')?.hasError('noSoloLetras') && formulario.get('nombre')?.touched
+          "
+        >
+          Solo se permiten letras
+        </span>
+      </div>
+
+      <div>
+        <label for="empleado-apellido-input" class="block text-sm font-medium text-gray-700 mb-1"
+          >Apellido *</label
+        >
+        <input
+          id="empleado-apellido-input"
+          type="text"
+          formControlName="apellido"
+          placeholder="ej: Pérez"
+          class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('apellido')?.hasError('required') && formulario.get('apellido')?.touched
+          "
+        >
+          Apellido requerido
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('apellido')?.hasError('minlength') && formulario.get('apellido')?.touched
+          "
+        >
+          Mínimo 2 caracteres
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('apellido')?.hasError('noSoloLetras') &&
+            formulario.get('apellido')?.touched
+          "
+        >
+          Solo se permiten letras
+        </span>
+      </div>
+
+      <div>
+        <label for="empleado-puesto-input" class="block text-sm font-medium text-gray-700 mb-1"
+          >Puesto *</label
+        >
+        <input
+          id="empleado-puesto-input"
+          type="text"
+          formControlName="puesto"
+          placeholder="ej: Gerente"
+          class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('puesto')?.hasError('required') && formulario.get('puesto')?.touched
+          "
+        >
+          Puesto requerido
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('puesto')?.hasError('minlength') && formulario.get('puesto')?.touched
+          "
+        >
+          Mínimo 2 caracteres
+        </span>
+        <span
+          class="text-xs text-red-500"
+          *ngIf="
+            formulario.get('puesto')?.hasError('noSoloLetras') && formulario.get('puesto')?.touched
+          "
+        >
+          Solo se permiten letras
+        </span>
+      </div>
+    </form>
+
+    <div class="flex gap-3 mt-4">
+      <button
+        type="button"
+        (click)="guardar()"
+        [disabled]="cargando || formulario.invalid"
+        class="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white px-4 py-2 rounded transition"
+      >
+        {{ cargando ? 'Guardando...' : editandoId ? 'Guardar Cambios' : 'Crear' }}
+      </button>
+      <button
+        type="button"
+        (click)="cerrarFormulario()"
+        [disabled]="cargando"
+        class="bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 text-white px-4 py-2 rounded transition"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="cargando && !formularioVisible" class="text-center py-8">
+    <p class="text-gray-600">Cargando empleados...</p>
+  </div>
+
+  <div *ngIf="!cargando" class="bg-white rounded-lg shadow-md overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="px-4 py-3 text-left font-semibold text-gray-700">ID</th>
+          <th class="px-4 py-3 text-left font-semibold text-gray-700">Nombre</th>
+          <th class="px-4 py-3 text-left font-semibold text-gray-700">Apellido</th>
+          <th class="px-4 py-3 text-left font-semibold text-gray-700">Puesto</th>
+          <th class="px-4 py-3 text-center font-semibold text-gray-700">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let empleado of empleados"
+          [class.selected-row]="empleado.idEmpleado === editandoId"
+          class="border-b hover:bg-gray-50"
+        >
+          <td class="px-4 py-3 text-gray-700">{{ empleado.idEmpleado }}</td>
+          <td class="px-4 py-3 text-gray-700">{{ empleado.nombre }}</td>
+          <td class="px-4 py-3 text-gray-700">{{ empleado.apellido }}</td>
+          <td class="px-4 py-3 text-gray-700">{{ empleado.puesto }}</td>
+          <td class="px-4 py-3 text-center space-x-2">
+            <button
+              type="button"
+              (click)="editarEmpleado(empleado)"
+              [disabled]="cargando"
+              class="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white px-3 py-1 rounded text-sm transition"
+              aria-label="Editar empleado {{ empleado.nombre }} {{ empleado.apellido }}"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              (click)="eliminarEmpleado(empleado)"
+              [disabled]="cargando"
+              class="bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white px-3 py-1 rounded text-sm transition"
+              aria-label="Eliminar empleado {{ empleado.nombre }} {{ empleado.apellido }}"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="empleados.length === 0">
+          <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+            No hay empleados registrados
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-modal-confirmacion
+    [visible]="modalEliminarVisible"
+    titulo="Confirmar Eliminación"
+    mensaje="¿Estás seguro de que deseas eliminar este empleado?"
+    [detalles]="obtenerDetallesModal()"
+    [cargando]="cargando"
+    (confirmar)="confirmarEliminacion()"
+    (cancelar)="cancelarEliminacion()"
+  />
+</div>
